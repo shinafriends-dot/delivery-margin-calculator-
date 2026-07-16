@@ -1,105 +1,102 @@
-<!DOCTYPE html>
-<html>
-<head>
-<title>Abule Tiwa Margin Calculator</title>
-<style>
-  body { font-family: Arial, sans-serif; margin: 40px; background-color: #f4f4f9; color: #333; }
-  h2 { border-bottom: 2px solid #333; padding-bottom: 10px; }
-  .container { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); max-width: 900px; }
-  .inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
-  label { font-weight: bold; display: block; margin-bottom: 5px; }
-  input { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
-  button { padding: 12px 20px; background: #000; color: #fff; border: none; border-radius: 4px; cursor: pointer; font-size: 16px; width: 100%; }
-  button:hover { background: #444; }
-  table { border-collapse: collapse; width: 100%; margin-top: 20px; }
-  th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
-  th { background-color: #f2f2f2; font-weight: bold; }
-</style>
-</head>
-<body>
-
-<div class="container">
-  <h2>Logistics & Margin Simulator</h2>
-  
-  <div class="inputs">
-    <div>
-      <label>Average Food Basket (£)</label>
-      <input type="number" id="basket" value="25.00" step="0.50">
-    </div>
-    <div>
-      <label>Driver Drop Fee (£)</label>
-      <input type="number" id="drop" value="4.00" step="0.50">
-    </div>
-    <div>
-      <label>Daily Driver Flat Fee (£)</label>
-      <input type="number" id="flat" value="25.00" step="1.00">
-    </div>
-    <div>
-      <label>Expected Daily Orders</label>
-      <input type="number" id="orders" value="30">
-    </div>
-  </div>
-
-  <button onclick="calculateMargins()">Calculate True Commission</button>
-
-  <table id="resultsTable">
-    <tr>
-      <th>Zone</th>
-      <th>Fee Charged</th>
-      <th>Just Eat (14%)</th>
-      <th>Deliveroo (15%)</th>
-      <th>Uber Eats (13%)</th>
-      <th>Foodhub</th>
-    </tr>
-    <!-- Results will print here -->
-  </table>
-</div>
-
-<script>
-function calculateMargins() {
-    const basket = parseFloat(document.getElementById('basket').value);
-    const drop = parseFloat(document.getElementById('drop').value);
-    const flat = parseFloat(document.getElementById('flat').value);
-    const orders = parseFloat(document.getElementById('orders').value);
-    
-    const baseCost = drop + (flat / orders);
-    const fhSubPerOrder = 12.00 / (orders * 6);
-    
-    const zones = [
-        {name: "DD4 (Local)", fee: 4.00},
-        {name: "DD1 (City)", fee: 4.50},
-        {name: "DD3 (North)", fee: 4.00},
-        {name: "DD5 (Broughty)", fee: 5.99},
-        {name: "DD2 (West End)", fee: 4.99},
-        {name: "DD6 (Bridge)", fee: 6.99}
-    ];
-
-    let tableHTML = "<tr><th>Zone</th><th>Fee Charged</th><th>Just Eat (14%)</th><th>Deliveroo (15%)</th><th>Uber Eats (13%)</th><th>Foodhub (3%)</th></tr>";
-
-    zones.forEach(z => {
-        let jeMargin = z.fee - baseCost - (z.fee * 0.14);
-        let delMargin = z.fee - baseCost - (z.fee * 0.15);
-        let ubMargin = z.fee - baseCost - (z.fee * 0.13);
-        let fhMargin = z.fee - baseCost - fhSubPerOrder - (z.fee * 0.03);
-
-        let jeEff = 14.0 + (((jeMargin * -1) / basket) * 100);
-        let delEff = 15.0 + (((delMargin * -1) / basket) * 100);
-        let ubEff = 13.0 + (((ubMargin * -1) / basket) * 100);
-        let fhEff = 3.0 + (((fhMargin * -1) / basket) * 100);
-
-        tableHTML += `<tr>
-            <td>${z.name}</td>
-            <td>£${z.fee.toFixed(2)}</td>
-            <td>${jeEff.toFixed(1)}%</td>
-            <td>${delEff.toFixed(1)}%</td>
-            <td>${ubEff.toFixed(1)}%</td>
-            <td>${fhEff.toFixed(1)}%</td>
-        </tr>`;
-    });
-
-    document.getElementById('resultsTable').innerHTML = tableHTML;
+:root { 
+  --primary: #2563eb; 
+  --bg: #f8fafc; 
+  --surface: #ffffff; 
+  --text: #0f172a; 
+  --border: #e2e8f0; 
 }
-window.onload = calculateMargins;
-</script>
-</body>
-</html>
+body { 
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; 
+  background-color: var(--bg); 
+  color: var(--text); 
+  padding: 2rem; 
+  display: flex; 
+  justify-content: center; 
+}
+.container { 
+  background: var(--surface); 
+  padding: 2.5rem; 
+  border-radius: 12px; 
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); 
+  width: 100%; 
+  max-width: 900px; 
+  border: 1px solid var(--border); 
+}
+h2 { 
+  margin-top: 0; 
+  font-size: 1.75rem; 
+  font-weight: 600; 
+  border-bottom: 2px solid var(--border); 
+  padding-bottom: 1rem; 
+  margin-bottom: 2rem; 
+}
+.inputs { 
+  display: grid; 
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); 
+  gap: 1.5rem; 
+  margin-bottom: 2rem; 
+}
+label { 
+  font-size: 0.875rem; 
+  font-weight: 600; 
+  color: #475569; 
+  margin-bottom: 0.5rem; 
+  display: block; 
+}
+input { 
+  width: 100%; 
+  padding: 0.75rem; 
+  border: 1px solid var(--border); 
+  border-radius: 6px; 
+  font-size: 1rem; 
+  transition: border-color 0.2s; 
+  box-sizing: border-box; 
+}
+input:focus { 
+  outline: none; 
+  border-color: var(--primary); 
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1); 
+}
+button { 
+  width: 100%; 
+  padding: 1rem; 
+  background-color: var(--primary); 
+  color: white; 
+  border: none; 
+  border-radius: 6px; 
+  font-size: 1.1rem; 
+  font-weight: 600; 
+  cursor: pointer; 
+  transition: background-color 0.2s; 
+}
+button:hover { 
+  background-color: #1d4ed8; 
+}
+table { 
+  width: 100%; 
+  border-collapse: separate; 
+  border-spacing: 0; 
+  margin-top: 2rem; 
+  border-radius: 8px; 
+  overflow: hidden; 
+  border: 1px solid var(--border); 
+}
+th, td { 
+  padding: 1rem; 
+  text-align: left; 
+  border-bottom: 1px solid var(--border); 
+}
+th { 
+  background-color: #f1f5f9; 
+  font-weight: 600; 
+  font-size: 0.875rem; 
+  color: #475569; 
+  text-transform: uppercase; 
+  letter-spacing: 0.05em; 
+}
+tr:last-child td { 
+  border-bottom: none; 
+}
+tr:hover td { 
+  background-color: #f8fafc; 
+}
