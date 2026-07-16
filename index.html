@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-<title>Abule Tiwa Margin Simulator</title>
+<title>Universal Margin Simulator</title>
 <style>
 :root { 
   --primary: #0f172a; 
@@ -26,7 +26,7 @@ body {
   border-radius: 12px; 
   box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); 
   width: 100%; 
-  max-width: 1050px; 
+  max-width: 1100px; 
   border: 1px solid var(--border); 
 }
 h2 { 
@@ -95,11 +95,33 @@ button {
   font-size: 1.1rem; 
   font-weight: 600; 
   cursor: pointer; 
-  margin-bottom: 2rem;
+  margin-bottom: 1rem;
   transition: background-color 0.2s; 
 }
 button:hover { 
   background-color: #334155; 
+}
+.secondary-btn {
+  background-color: #f1f5f9;
+  color: #0f172a;
+  border: 1px solid var(--border);
+  font-size: 0.95rem;
+  padding: 0.75rem;
+  margin-bottom: 2rem;
+}
+.secondary-btn:hover {
+  background-color: #e2e8f0;
+}
+.delete-btn {
+  background-color: #fef2f2;
+  color: #dc2626;
+  border: 1px solid #f87171;
+  padding: 0.5rem;
+  font-size: 0.85rem;
+  margin-bottom: 0;
+}
+.delete-btn:hover {
+  background-color: #fee2e2;
 }
 table { 
   width: 100%; 
@@ -129,6 +151,11 @@ tr:last-child td {
 tr:hover td { 
   background-color: #f8fafc; 
 }
+.zone-name {
+  width: 130px;
+  padding: 0.5rem;
+  font-weight: 600;
+}
 .zone-input {
   width: 90px;
   padding: 0.5rem;
@@ -154,7 +181,7 @@ tr:hover td {
 <body>
 
 <div class="container">
-  <h2>Logistics & Margin Simulator</h2>
+  <h2>Universal Margin Simulator</h2>
   
   <div class="education-panel">
     <strong>How This Math Works:</strong> Aggregator platforms charge their commission percentage on the total transaction amount, which includes your delivery fee. When the delivery fee you collect from the customer is smaller than your actual driver costs plus the platform's tax, you suffer a direct cash loss. Any negative cash margin listed below is money subtracted directly from your food profit to subsidize the delivery. The "Effective Tax" reveals what percentage of your actual food revenue the platform is truly taking when this logistical loss is factored in.
@@ -205,51 +232,54 @@ tr:hover td {
   </div>
 
   <button onclick="calculateMargins()">Calculate Reality</button>
+  <button class="secondary-btn" onclick="addZone()">+ Add New Delivery Zone</button>
 
   <table>
     <thead>
       <tr>
-        <th>Zone</th>
+        <th>Zone Name</th>
         <th>Fee Charged (£)</th>
         <th>Just Eat</th>
         <th>Deliveroo</th>
         <th>Uber Eats</th>
         <th>Foodhub</th>
+        <th>Remove</th>
       </tr>
     </thead>
     <tbody id="tableBody">
-      <!-- JavaScript will populate this -->
-    </tbody>
+      </tbody>
   </table>
 </div>
 
 <script>
-const zones = [
-    {name: "DD4 (Local)", defaultFee: 4.00},
-    {name: "DD1 (City)", defaultFee: 4.50},
-    {name: "DD3 (North)", defaultFee: 4.00},
-    {name: "DD5 (Broughty)", defaultFee: 5.99},
-    {name: "DD2 (West End)", defaultFee: 4.99},
-    {name: "DD6 (Bridge)", defaultFee: 6.99}
-];
+let zoneCounter = 0;
+
+function addZone(defaultName = "New Zone", defaultFee = 4.50) {
+    const tbody = document.getElementById('tableBody');
+    const index = zoneCounter++;
+    
+    const tr = document.createElement('tr');
+    tr.dataset.index = index;
+    
+    tr.innerHTML = `
+        <td><input type="text" id="name_${index}" class="zone-name" value="${defaultName}"></td>
+        <td><input type="number" id="fee_${index}" class="zone-input" value="${defaultFee.toFixed(2)}" step="0.10"></td>
+        <td id="je_res_${index}"></td>
+        <td id="del_res_${index}"></td>
+        <td id="ub_res_${index}"></td>
+        <td id="fh_res_${index}"></td>
+        <td><button class="delete-btn" onclick="this.closest('tr').remove(); calculateMargins();">X</button></td>
+    `;
+    
+    tbody.appendChild(tr);
+    calculateMargins();
+}
 
 function initializeTable() {
-    const tbody = document.getElementById('tableBody');
-    tbody.innerHTML = '';
-    
-    zones.forEach((zone, index) => {
-        tbody.innerHTML += `
-            <tr>
-                <td><strong>${zone.name}</strong></td>
-                <td><input type="number" id="fee_${index}" class="zone-input" value="${zone.defaultFee.toFixed(2)}" step="0.10"></td>
-                <td id="je_res_${index}"></td>
-                <td id="del_res_${index}"></td>
-                <td id="ub_res_${index}"></td>
-                <td id="fh_res_${index}"></td>
-            </tr>
-        `;
-    });
-    calculateMargins();
+    document.getElementById('tableBody').innerHTML = '';
+    addZone("City Center", 4.00);
+    addZone("Suburbs", 5.50);
+    addZone("Long Haul", 7.00);
 }
 
 function calculateMargins() {
@@ -267,8 +297,14 @@ function calculateMargins() {
     const baseCost = drop + (flat / orders);
     const fhSubPerOrder = fhSub / (orders * 6);
 
-    zones.forEach((zone, index) => {
-        const fee = parseFloat(document.getElementById('fee_' + index).value);
+    const rows = document.querySelectorAll('#tableBody tr');
+
+    rows.forEach(row => {
+        const index = row.dataset.index;
+        const feeInput = document.getElementById('fee_' + index);
+        if (!feeInput) return;
+
+        const fee = parseFloat(feeInput.value) || 0;
 
         let jeMargin = fee - baseCost - (fee * jePct);
         let delMargin = fee - baseCost - (fee * delPct);
@@ -285,12 +321,12 @@ function calculateMargins() {
             const cashClass = margin >= 0 ? "profit" : "loss";
             const absMargin = Math.abs(margin).toFixed(2);
             
-            return `
+            return \`
                 <div class="result-box">
-                    <div class="cash-margin ${cashClass}">${sign}£${absMargin}</div>
-                    <div class="effective-pct">${effPct.toFixed(1)}% Tax</div>
+                    <div class="cash-margin \${cashClass}">\${sign}£\${absMargin}</div>
+                    <div class="effective-pct">\${effPct.toFixed(1)}% Tax</div>
                 </div>
-            `;
+            \`;
         };
 
         document.getElementById('je_res_' + index).innerHTML = buildHTML(jeMargin, jeEff);
