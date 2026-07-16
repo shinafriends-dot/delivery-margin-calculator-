@@ -1,3 +1,8 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Abule Tiwa Margin Calculator</title>
+<style>
 :root { 
   --primary: #2563eb; 
   --bg: #f8fafc; 
@@ -100,3 +105,91 @@ tr:last-child td {
 tr:hover td { 
   background-color: #f8fafc; 
 }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h2>Logistics & Margin Simulator</h2>
+  
+  <div class="inputs">
+    <div>
+      <label>Average Food Basket (£)</label>
+      <input type="number" id="basket" value="25.00" step="0.50">
+    </div>
+    <div>
+      <label>Driver Drop Fee (£)</label>
+      <input type="number" id="drop" value="4.00" step="0.50">
+    </div>
+    <div>
+      <label>Daily Driver Flat Fee (£)</label>
+      <input type="number" id="flat" value="25.00" step="1.00">
+    </div>
+    <div>
+      <label>Expected Daily Orders</label>
+      <input type="number" id="orders" value="30">
+    </div>
+  </div>
+
+  <button onclick="calculateMargins()">Calculate True Commission</button>
+
+  <table id="resultsTable">
+    <tr>
+      <th>Zone</th>
+      <th>Fee Charged</th>
+      <th>Just Eat (14%)</th>
+      <th>Deliveroo (15%)</th>
+      <th>Uber Eats (13%)</th>
+      <th>Foodhub</th>
+    </tr>
+  </table>
+</div>
+
+<script>
+function calculateMargins() {
+    const basket = parseFloat(document.getElementById('basket').value);
+    const drop = parseFloat(document.getElementById('drop').value);
+    const flat = parseFloat(document.getElementById('flat').value);
+    const orders = parseFloat(document.getElementById('orders').value);
+    
+    const baseCost = drop + (flat / orders);
+    const fhSubPerOrder = 12.00 / (orders * 6);
+    
+    const zones = [
+        {name: "DD4 (Local)", fee: 4.00},
+        {name: "DD1 (City)", fee: 4.50},
+        {name: "DD3 (North)", fee: 4.00},
+        {name: "DD5 (Broughty)", fee: 5.99},
+        {name: "DD2 (West End)", fee: 4.99},
+        {name: "DD6 (Bridge)", fee: 6.99}
+    ];
+
+    let tableHTML = "<tr><th>Zone</th><th>Fee Charged</th><th>Just Eat (14%)</th><th>Deliveroo (15%)</th><th>Uber Eats (13%)</th><th>Foodhub (3%)</th></tr>";
+
+    zones.forEach(z => {
+        let jeMargin = z.fee - baseCost - (z.fee * 0.14);
+        let delMargin = z.fee - baseCost - (z.fee * 0.15);
+        let ubMargin = z.fee - baseCost - (z.fee * 0.13);
+        let fhMargin = z.fee - baseCost - fhSubPerOrder - (z.fee * 0.03);
+
+        let jeEff = 14.0 + (((jeMargin * -1) / basket) * 100);
+        let delEff = 15.0 + (((delMargin * -1) / basket) * 100);
+        let ubEff = 13.0 + (((ubMargin * -1) / basket) * 100);
+        let fhEff = 3.0 + (((fhMargin * -1) / basket) * 100);
+
+        tableHTML += `<tr>
+            <td>${z.name}</td>
+            <td>£${z.fee.toFixed(2)}</td>
+            <td>${jeEff.toFixed(1)}%</td>
+            <td>${delEff.toFixed(1)}%</td>
+            <td>${ubEff.toFixed(1)}%</td>
+            <td>${fhEff.toFixed(1)}%</td>
+        </tr>`;
+    });
+
+    document.getElementById('resultsTable').innerHTML = tableHTML;
+}
+window.onload = calculateMargins;
+</script>
+</body>
+</html>
